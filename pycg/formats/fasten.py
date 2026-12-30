@@ -20,8 +20,6 @@
 #
 import os
 
-from pkg_resources import Requirement
-
 from .base import BaseFormatter
 
 from pycg import utils
@@ -79,6 +77,10 @@ class Fasten(BaseFormatter):
 
         if not os.path.exists(requirements_path):
             return res
+
+        # Imported here so that importing pycg.formats does not require
+        # pkg_resources, which recent setuptools releases no longer ship.
+        from pkg_resources import Requirement
 
         reqs = []
         with open(requirements_path, "r") as f:
