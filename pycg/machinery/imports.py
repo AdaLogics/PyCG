@@ -239,11 +239,14 @@ class ImportManager(object):
         self.old_path_hooks = copy.deepcopy(sys.path_hooks)
         self.old_path = copy.deepcopy(sys.path)
 
+        # Since Python 3.11, importlib.invalidate_caches() imports
+        # importlib.metadata. Clear the caches before installing our path hook,
+        # or that import goes through the hook and gets empty modules.
+        self._clear_caches()
+
         loader_details = loader, importlib.machinery.all_suffixes()
         sys.path_hooks.insert(0, importlib.machinery.FileFinder.path_hook(loader_details))
         sys.path.insert(0, os.path.abspath(self.mod_dir))
-
-        self._clear_caches()
         logger.debug("Exit ImportManager.install_hooks")
 
     def remove_hooks(self):
